@@ -29,7 +29,7 @@ class FaceRecognition:
         self.camera_index = config.FACE_CAMERA_INDEX if camera_index is None else camera_index
         self.request_interval = request_interval
 
-    def run_recognition(self, root, on_done):
+    def run_recognition(self, root, on_done, title="取物 · 请正对摄像头"):
         """打开相机并循环请求服务端，识别到人后回调 on_done。"""
         timeout = float(getattr(config, "FACE_TIMEOUT_SEC", 30))          # 30 秒未识别人脸就返回
         idle_timeout = float(getattr(config, "PREVIEW_IDLE_TIMEOUT_SEC", 30))  # 30 秒无触摸也返回
@@ -133,7 +133,7 @@ class FaceRecognition:
         def touch():
             activity["last"] = time.time()
 
-        preview = ui_preview.CameraPreview(root, "取物 · 请正对摄像头",
+        preview = ui_preview.CameraPreview(root, title,
                                            on_cancel=cancel, on_activity=touch)
 
         def tick():

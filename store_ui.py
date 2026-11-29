@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""存物品：全自动一步到位。
+"""存物品：先认人，再存物。
 
-用户点「存物品」后不再需要任何操作：
-    打开摄像头 → 实时识别 → 识别到物品立刻裁剪保存 → 上传服务端 → 开锁 → 提示开锁成功
-异常情况（无摄像头 / 未识别到物品 / 网络错误 / 无空闲柜）会给出明确提示并返回主界面。
+用户点「存物品」后：
+    人脸识别存物人 → 打开物品摄像头 → 识别到物品立刻裁剪保存
+    → 上传服务端（带上存物人姓名）→ 开锁 → 提示开锁成功
+异常情况（认不出人脸 / 无摄像头 / 未识别到物品 / 网络错误 / 无空闲柜）
+会给出明确提示并返回主界面。
 """
 
 import os
@@ -18,6 +20,7 @@ import network_manager
 import open_lock
 import photo_manager
 import ui_dialog
+from face_recognize import FaceRecognition
 
 
 class StoreUI:
@@ -26,12 +29,36 @@ class StoreUI:
     def __init__(self, parent_app):
         self.parent = parent_app
         self.root = parent_app.root
+        self.depositor_name = None      # 存物人（人脸识别结果）
 
     # ------------------------------------------------------------ 入口
     def show(self):
-        """点击「存物品」后立即打开摄像头开始识别。"""
+        """第一步：人脸识别存物人，识别成功后再拍物品。"""
         self.parent.current_view = "store"
+        self.depositor_name = None
         self._clear_window()
+        FaceRecognition().run_recognition(self.root, self._on_face_done,
+                                                     title="存物 · 请正对摄像头")
+
+    def _on_face_done(self, result):
+        status = result.get("status")
+        if status in ("cancelled", "timeout", "no_face"):
+            # 触屏：取消 / 30 秒无操作或未识别 → 直接回主界面
+            self._back_to_main()
+            return
+        if status == "error":
+            self._alert("识别失败",
+                        result.get("detail") or "人脸识别服务器不可用，请检查服务器、人脸库和模型配置")
+            return
+
+        self.depositor_name = result.get("name")
+        if not self.depositor_name:
+            self._back_to_main()
+            return
+        self._start_item_capture()
+
+    def _start_item_capture(self):
+        """第二步：拍物品（原来的存物流程）。"""
         self._show_progress("正在打开摄像头…", "请把物品朝向镜头")
         # 先让状态页画出来，再清空窗口启动（非阻塞的）内嵌预览
         self.root.after(120, self._start_preview)
@@ -107,6 +134,7 @@ class StoreUI:
             network_manager.store_item(
                 free_lock, photo_path,
                 category=category, confidence=confidence,
+                store_name=self.depositor_name,
             )
         except requests.exceptions.RequestException:
             self._alert("网络错误", "无法连接至服务器，物品未存入，请检查网络连接")
@@ -130,8 +158,9 @@ class StoreUI:
         else:
             ui_dialog.show(
                 self.root, "开锁成功",
-                "%s 号柜已打开\n\n物品：%s（置信度 %.0f%%）\n请将物品放入柜中并关好柜门。"
-                % (free_lock, category, confidence * 100),
+                "%s 号柜已打开\n\n存物人：%s\n物品：%s（置信度 %.0f%%）\n"
+                "请将物品放入柜中并关好柜门。"
+                % (free_lock, self.depositor_name or "—", category, confidence * 100),
                 [("知道了", True)], kind="ok",
                 on_close=lambda _v: self._back_to_main(),
             )

@@ -15,7 +15,7 @@ def get_lockers_status():
     # 将 JSON 返回的字符串键转为整数键
     return {int(k): v for k, v in data.items()}
 
-def store_item(locker_id, photo_path, category=None, confidence=None):
+def store_item(locker_id, photo_path, category=None, confidence=None, store_name=None):
     """存物：上传照片、识别到的物品类别和数据，失败时抛出异常。
 
     服务端旧版本会忽略 item_category / item_confidence 两个附加字段，
