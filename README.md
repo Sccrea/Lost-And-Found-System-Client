@@ -284,3 +284,21 @@ pyinstaller --onefile --windowed --name LostAndFoundClient-ItemRecognition ^
 | `main()` | 无 | 无 | 程序入口：创建 `tk.Tk` 实例，实例化 `LostAndFoundApp`，启动 Tkinter 主事件循环。 |
 
 ---
+
+## RS485 锁控板核心模块（新）
+
+本分支新增了实米 SHMi 8A/80 协议锁控板核心模块，独立于现有 `open_lock.py`，便于先验证硬件再整合：
+
+- 核心包：`locker/`
+- 调试工具：`locker_cli.py`、`locker_gui.py`
+- 协议与接线说明：`docs/RS485_LOCKER.md`
+- 单元测试：`tests/test_locker_protocol.py`
+
+快速验证：
+
+```bash
+python locker_cli.py status
+python locker_gui.py
+```
+
+> 注意：现有 `open_lock.py` 仍为 Modbus RTU 实现；本模块尚未接入主流程。整合时需同步把柜门数量从 8 调整为 12，并替换开锁调用。
