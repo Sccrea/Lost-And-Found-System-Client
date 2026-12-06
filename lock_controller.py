@@ -32,6 +32,15 @@ def locker_ids():
     return list(range(1, 13))
 
 
+def installed_ids():
+    """已装锁的柜门号；未配置则视为全部已装。"""
+    ids = getattr(config, "LOCKER_INSTALLED", None) or []
+    try:
+        return {int(i) for i in ids} or None
+    except (TypeError, ValueError):
+        return None
+
+
 def channel_of(locker_id):
     """业务柜号 → 锁板通道号。"""
     mapping = getattr(config, "LOCKER_CHANNEL_MAP", None) or {}
@@ -122,7 +131,11 @@ class LockController:
         with self._lock:
             cached = dict(self._states)
         result = {}
+        installed = installed_ids()
         for locker_id in locker_ids():
+            if installed is not None and locker_id not in installed:
+                result[locker_id] = "unknown"      # 没装锁的柜门没有门磁反馈
+                continue
             result[locker_id] = cached.get(channel_of(locker_id), "unknown")
         return result
 

@@ -51,7 +51,9 @@ DEFAULT_CONFIG = {
     # 本终端启用的柜门（业务编号），默认 1~12 号柜
     "LOCKER_CHANNELS": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     # 业务柜号 → 锁板通道（默认一一对应，需要错位时在这里配）
-    "LOCKER_CHANNEL_MAP": {},
+    # 已安装电锁的柜门（门磁反馈也是这些）；留空 = 全部柜门都已装
+    # 现场只装了 9、10 号锁时填 [9, 10]，未装锁的柜门在网页上显示"柜门：未知"
+    "LOCKER_INSTALLED": [9, 10],
     "LOCKER_POLL_SEC": 0.8,         # 状态轮询间隔
     "LOCKER_CLOSE_TIMEOUT_SEC": 30  # 等关门的超时（秒）
 }
@@ -111,5 +113,6 @@ LOCKER_BOARD_ADDRESS = int(_config.get("LOCKER_BOARD_ADDRESS", 1))
 LOCKER_COUNT = int(_config.get("LOCKER_COUNT", 12))
 LOCKER_CHANNELS = [int(i) for i in (_config.get("LOCKER_CHANNELS") or list(range(1, 13)))]
 LOCKER_CHANNEL_MAP = _config.get("LOCKER_CHANNEL_MAP") or {}
+LOCKER_INSTALLED = [int(i) for i in (_config.get("LOCKER_INSTALLED") or [])]
 LOCKER_POLL_SEC = float(_config.get("LOCKER_POLL_SEC", 0.8))
 LOCKER_CLOSE_TIMEOUT_SEC = float(_config.get("LOCKER_CLOSE_TIMEOUT_SEC", 30))

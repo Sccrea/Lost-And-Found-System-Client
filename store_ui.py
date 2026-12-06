@@ -121,11 +121,18 @@ class StoreUI:
             self._alert("网络错误", "无法连接至服务器，请检查网络连接")
             return
 
+        # 优先分配"装了锁"的空闲柜，避免开到没装锁的柜门
+        installed = lock_controller.installed_ids()
         free_lock = None
         for lid, info in sorted(lockers.items()):
-            if info.get("status") == 0:
+            if info.get("status") == 0 and (installed is None or lid in installed):
                 free_lock = lid
                 break
+        if free_lock is None:       # 已装锁的都满了就退回任意空闲柜
+            for lid, info in sorted(lockers.items()):
+                if info.get("status") == 0:
+                    free_lock = lid
+                    break
         if free_lock is None:
             self._alert("无空闲柜子", "当前没有空闲柜子，请稍后再试。")
             return
