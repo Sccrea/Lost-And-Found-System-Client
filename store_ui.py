@@ -17,8 +17,9 @@ import requests
 import config
 import item_recognizer
 import network_manager
-import open_lock
+import lock_controller
 import photo_manager
+import ui_close
 import ui_dialog
 from face_recognize import FaceRecognition
 
@@ -144,29 +145,26 @@ class StoreUI:
             return
 
         # 4) 直接开锁（不做二次确认）
-        lock_error = None
-        try:
-            open_lock.open_lock(lock_number=free_lock)
-        except Exception as exc:
-            lock_error = exc
+        # 4) 开锁（RS485 锁控板）
+        ok, message = lock_controller.get_controller().open_locker(free_lock)
 
         # 5) 返回结果
-        if lock_error is not None:
+        if not ok:
             self._alert("开锁失败",
                         "物品已登记到 %s 号柜，但柜门未能打开：%s\n\n"
-                        "请联系管理员处理（检查电锁与串口配置）。" % (free_lock, lock_error))
-        else:
-            ui_dialog.show(
-                self.root, "开锁成功",
-                "%s 号柜已打开\n\n存物人：%s\n物品：%s（置信度 %.0f%%）\n"
-                "请将物品放入柜中并关好柜门。"
-                % (free_lock, self.depositor_name or "—", category, confidence * 100),
-                [("知道了", True)], kind="ok",
-                on_close=lambda _v: self._back_to_main(),
-            )
+                        "请联系管理员处理（检查锁控板与电锁接线）。" % (free_lock, message))
+            return
+
+        # 6) 要求关好柜门：关好或 30 秒超时自动回主界面（没有手动返回按钮）
+        self._close_door(free_lock, "store")
 
     # ------------------------------------------------------------ 内嵌提示框
     def _alert(self, title, message, kind="error"):
         """内嵌错误提示：点「确定」或 30 秒后回到主界面。"""
         ui_dialog.show(self.root, title, message, [("确定", True)], kind=kind,
                        on_close=lambda _v: self._back_to_main())
+
+    def _close_door(self, locker_id, action):
+        self.parent.current_view = "close"
+        ui_close.wait_close(self.root, locker_id, action,
+                            on_done=lambda _reason: self._back_to_main())

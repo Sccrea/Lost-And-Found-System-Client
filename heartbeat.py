@@ -8,8 +8,8 @@
 import threading
 
 import config
+import lock_controller
 import network_manager
-import open_lock
 
 
 def _execute(command):
@@ -19,8 +19,9 @@ def _execute(command):
     if action != "open":
         return False, "未知指令: %s" % action
     try:
-        open_lock.open_lock(lock_number=int(locker_id))
-        return True, "已下发开锁指令（柜号 %s）" % locker_id
+        controller = lock_controller.get_controller()
+        ok, message = controller.open_locker(int(locker_id))
+        return ok, message
     except Exception as exc:
         return False, "%s: %s" % (type(exc).__name__, exc)
 
@@ -28,7 +29,11 @@ def _execute(command):
 def _loop(stop_event):
     while not stop_event.is_set():
         try:
-            data = network_manager.heartbeat()
+            controller = lock_controller.get_controller()
+            data = network_manager.heartbeat(
+                lockers=lock_controller.locker_ids(),
+                locker_states=controller.states(),
+            )
             for command in data.get("commands", []):
                 ok, message = _execute(command)
                 try:

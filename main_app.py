@@ -11,6 +11,7 @@ from store_ui import StoreUI
 from take_ui import TakeUI
 import config
 import heartbeat
+import lock_controller
 import item_recognizer
 import ui_dialog
 import screen_saver
@@ -47,6 +48,12 @@ class LostAndFoundApp:
         # 任何触摸都算"有操作"
         self.root.bind_all('<Button-1>', self._touch, add='+')
         self.root.after(1000, self._idle_watch)
+
+        # 锁控板：尽早连上，后台线程持续轮询柜门状态
+        try:
+            lock_controller.get_controller()
+        except Exception as exc:
+            print("[锁控] 初始化失败:", exc)
 
         # 空闲 30 秒熄屏（触摸自动亮屏）
         self.screen_saver = screen_saver.ScreenSaver(
@@ -146,6 +153,10 @@ class LostAndFoundApp:
         )
 
     def _do_quit(self):
+        try:
+            lock_controller.get_controller().shutdown()
+        except Exception:
+            pass
         try:
             self.screen_saver.shutdown()
         except Exception:

@@ -4,10 +4,11 @@ import os
 import requests
 from PIL import Image, ImageTk
 
-import open_lock
+import lock_controller
 import config
 import network_manager
 import photo_manager
+import ui_close
 import ui_dialog
 from face_recognize import FaceRecognition
 
@@ -302,18 +303,21 @@ class TakeUI:
     def _do_take(self, locker_id):
         try:
             network_manager.take_item(locker_id, self.taker_name)
-            open_lock.open_lock(lock_number=locker_id)
-            ui_dialog.show(
-                self.root, "取物成功",
-                "%s 号柜已打开\n\n取物人：%s\n请取走物品并关好柜门。"
-                % (locker_id, self.taker_name),
-                [("知道了", True)], kind="ok",
-                on_close=lambda _v: self.parent.show_main_interface(),
-            )
         except requests.exceptions.RequestException:
             self._alert("网络错误", "无法连接至服务器，请检查网络连接")
+            return
         except Exception as e:
             self._alert("取物失败", "取物失败：%s" % e)
+            return
+
+        ok, message = lock_controller.get_controller().open_locker(locker_id)
+        if not ok:
+            self._alert("开锁失败", "%s 号柜门未能打开：%s" % (locker_id, message))
+            return
+
+        self.parent.current_view = "close"
+        ui_close.wait_close(self.root, locker_id, "take",
+                            on_done=lambda _reason: self.parent.show_main_interface())
 
     def _alert(self, title, message, kind="error"):
         ui_dialog.show(self.root, title, message, [("确定", True)], kind=kind,

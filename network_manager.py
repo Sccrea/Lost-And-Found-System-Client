@@ -64,12 +64,16 @@ def get_photo_url(photo_name):
     """获取照片的完整URL"""
     return f"{SERVER_URL}/images/{photo_name}"
 
-def heartbeat():
-    """上报心跳，返回服务端下发的待执行指令。"""
+def heartbeat(lockers=None, locker_states=None):
+    """上报心跳（含柜门列表与开关状态），返回服务端下发的待执行指令。"""
     payload = {
         'terminal_id': config.TERMINAL_ID,
         'location': config.LOCATION,
     }
+    if lockers:
+        payload['lockers'] = list(lockers)
+    if locker_states:
+        payload['locker_states'] = {str(k): v for k, v in locker_states.items()}
     resp = requests.post(f"{SERVER_URL}/api/heartbeat", json=payload, timeout=5,
                          verify=request_verify())
     resp.raise_for_status()
