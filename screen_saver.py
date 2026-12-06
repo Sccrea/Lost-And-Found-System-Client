@@ -72,6 +72,11 @@ def activity():
     saver = _current
     if saver is not None and not saver.off:
         saver.last_activity = time.time()
+    if saver.on_activity:
+        try:
+            saver.on_activity()
+        except Exception:
+            pass
 
 
 class ScreenSaver:
@@ -83,10 +88,11 @@ class ScreenSaver:
     """
 
     def __init__(self, root, idle_seconds=30, on_before_sleep=None, enabled=True,
-                 mode="black"):
+                 mode="black", on_activity=None):
         self.root = root
         self.idle_seconds = float(idle_seconds)
         self.on_before_sleep = on_before_sleep
+        self.on_activity = on_activity
         self.enabled = enabled
         self.mode = mode or "black"
         self.last_activity = time.time()
@@ -108,6 +114,11 @@ class ScreenSaver:
     # ------------------------------------------------------------ 计时
     def _on_activity(self, _event=None):
         self.last_activity = time.time()
+        if self.on_activity:
+            try:
+                self.on_activity()
+            except Exception:
+                pass
         if self.off:
             self.wake()
 

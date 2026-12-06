@@ -62,6 +62,7 @@ class LostAndFoundApp:
             on_before_sleep=self._prepare_sleep,
             enabled=getattr(config, "SCREEN_OFF_ENABLE", True),
             mode=getattr(config, "SCREEN_OFF_MODE", "black"),
+            on_activity=self._touch,
         )
 
         # 显示主界面
