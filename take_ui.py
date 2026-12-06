@@ -98,9 +98,7 @@ class TakeUI:
 
         self.locker_options = []
         for lid in lock_controller.locker_ids():
-            status = self.lockers_data.get(lid, {}).get('status', 0)
-            label = "%d 号柜（%s）" % (lid, "有物品" if status == 1 else "空闲")
-            self.locker_options.append((label, lid))
+            self.locker_options.append(("%d 号柜" % lid, lid))
 
         # 用大按钮代替下拉框：点开是整屏大按钮面板，触屏点得中
         self.locker_var = tk.StringVar(value="请选择柜子")
@@ -168,23 +166,25 @@ class TakeUI:
 
         tk.Label(card, text="选择柜子", bg='#ffffff', fg='#4a90e2',
                  font=('微软雅黑', 22, 'bold')).pack(pady=(10, 2))
-        tk.Label(card, text="绿色 = 有物品   灰色 = 空闲", bg='#ffffff',
-                 fg='#64748b', font=('微软雅黑', 12)).pack(pady=(0, 6))
-
         grid = tk.Frame(card, bg='#ffffff')
-        grid.pack(padx=16, pady=(0, 10))
+        grid.pack(padx=16, pady=(4, 10))
 
         for index, (label, locker_id) in enumerate(self.locker_options):
-            status = self.lockers_data.get(locker_id, {}).get('status', 0)
-            bg = '#4CAF50' if status == 1 else '#9E9E9E'
+            occupied = self.lockers_data.get(locker_id, {}).get('status', 0) == 1
+            # 空闲柜置灰且不可点击
+            bg = '#4CAF50' if occupied else '#C7CBD1'
+            fg = 'white' if occupied else '#8A8F98'
             btn = tk.Button(
-                grid, text="%d 号柜\n%s" % (locker_id, "有物品" if status == 1 else "空闲"),
-                bg=bg, fg='white', font=('微软雅黑', 18, 'bold'),
-                width=8, height=2, bd=0,
-                activebackground=('#43a047' if status == 1 else '#8d8d8d'),
-                activeforeground='white',
+                grid, text="%d 号柜" % locker_id,
+                bg=bg, fg=fg, font=('微软雅黑', 20, 'bold'),
+                width=8, height=3, bd=0,
+                activebackground=('#43a047' if occupied else '#C7CBD1'),
+                activeforeground=fg,
+                state=('normal' if occupied else 'disabled'),
                 command=lambda i=index: self._pick_locker(i),
             )
+            if not occupied:
+                btn.configure(disabledforeground='#8A8F98')
             btn.grid(row=index // 4, column=index % 4, padx=7, pady=5)
 
         tk.Button(card, text="关闭", bg='#e2e8f0', fg='#334155',
@@ -230,7 +230,7 @@ class TakeUI:
         for widget in self.info_frame.winfo_children():
             widget.destroy()
 
-        rows = [("柜号", "%d 号柜" % locker_id), ("状态", "有物品")]
+        rows = [("柜号", "%d 号柜" % locker_id)]
         if item.get('store_time'):
             rows.append(("存入时间", item['store_time']))
         for key, value in rows:
