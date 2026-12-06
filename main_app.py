@@ -101,11 +101,13 @@ class LostAndFoundApp:
 
         # 取物品按钮（左）
         take_btn = tk.Button(button_container, text="取物品", bg='#4A90E2', fg='white',
-                             font=button_font,
+                             font=button_font, bd=0,
+                             activebackground='#357ABD', activeforeground='white',
                              command=self.take_ui.show)
         # 存物品按钮（右）
         store_btn = tk.Button(button_container, text="存物品", bg='#F5A623', fg='white',
-                              font=button_font,
+                              font=button_font, bd=0,
+                              activebackground='#D18A15', activeforeground='white',
                               command=self.store_ui.show)
 
         # 两个按钮从左到右排列，均分容器宽度，高度填满，并留边距
