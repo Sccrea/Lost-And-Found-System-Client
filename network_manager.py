@@ -15,7 +15,7 @@ def get_lockers_status():
     # 将 JSON 返回的字符串键转为整数键
     return {int(k): v for k, v in data.items()}
 
-def store_item(locker_id, photo_path, category=None, confidence=None):
+def store_item(locker_id, photo_path, category=None, confidence=None, store_name=None):
     """存物：上传照片、识别到的物品类别和数据，失败时抛出异常。
 
     服务端旧版本会忽略 item_category / item_confidence 两个附加字段，
@@ -49,7 +49,7 @@ def take_item(locker_id, taker_name):
     return resp.json()
 
 def recognize_face(image_bytes):
-    """Send one camera frame to the server and return the recognized name, if any."""
+    """Send one camera frame to the server; returns the full diagnostic dict."""
     files = {"image": ("camera-frame.jpg", image_bytes, "image/jpeg")}
     resp = requests.post(
         f"{SERVER_URL}/api/face-recognize",
@@ -58,14 +58,34 @@ def recognize_face(image_bytes):
         verify=request_verify(),
     )
     resp.raise_for_status()
-    data = resp.json()
-    if data.get("recognized") and isinstance(data.get("name"), str):
-        return data["name"]
-    return None
+    return resp.json()
 
 def get_photo_url(photo_name):
     """获取照片的完整URL"""
     return f"{SERVER_URL}/images/{photo_name}"
+
+def heartbeat(lockers=None, locker_states=None):
+    """上报心跳（含柜门列表与开关状态），返回服务端下发的待执行指令。"""
+    payload = {
+        'terminal_id': config.TERMINAL_ID,
+        'location': config.LOCATION,
+    }
+    if lockers:
+        payload['lockers'] = list(lockers)
+    if locker_states:
+        payload['locker_states'] = {str(k): v for k, v in locker_states.items()}
+    resp = requests.post(f"{SERVER_URL}/api/heartbeat", json=payload, timeout=5,
+                         verify=request_verify())
+    resp.raise_for_status()
+    return resp.json()
+
+def report_command(command_id, ok, message=''):
+    """回报远程指令的执行结果。"""
+    payload = {'id': command_id, 'ok': bool(ok), 'message': message}
+    resp = requests.post(f"{SERVER_URL}/api/command-result", json=payload, timeout=5,
+                         verify=request_verify())
+    resp.raise_for_status()
+    return resp.json()
 
 def register_terminal():
     url = f"{SERVER_URL}/api/register"
