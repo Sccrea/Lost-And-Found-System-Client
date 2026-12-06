@@ -29,7 +29,7 @@ def locker_ids():
     ids = getattr(config, "LOCKER_CHANNELS", None)
     if isinstance(ids, (list, tuple)) and ids:
         return [int(i) for i in ids]
-    return list(range(1, 9))
+    return list(range(1, 13))
 
 
 def channel_of(locker_id):

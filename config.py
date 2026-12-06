@@ -48,8 +48,8 @@ DEFAULT_CONFIG = {
     "LOCKER_BAUDRATE": 9600,
     "LOCKER_BOARD_ADDRESS": 1,
     "LOCKER_COUNT": 12,             # 锁板通道总数
-    # 本终端启用的柜门（业务编号）：本次测试只装了 9、10 号锁
-    "LOCKER_CHANNELS": [9, 10],
+    # 本终端启用的柜门（业务编号），默认 1~12 号柜
+    "LOCKER_CHANNELS": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     # 业务柜号 → 锁板通道（默认一一对应，需要错位时在这里配）
     "LOCKER_CHANNEL_MAP": {},
     "LOCKER_POLL_SEC": 0.8,         # 状态轮询间隔
@@ -109,7 +109,7 @@ LOCKER_PORT = str(_config.get("LOCKER_PORT", ""))
 LOCKER_BAUDRATE = int(_config.get("LOCKER_BAUDRATE", 9600))
 LOCKER_BOARD_ADDRESS = int(_config.get("LOCKER_BOARD_ADDRESS", 1))
 LOCKER_COUNT = int(_config.get("LOCKER_COUNT", 12))
-LOCKER_CHANNELS = [int(i) for i in (_config.get("LOCKER_CHANNELS") or [9, 10])]
+LOCKER_CHANNELS = [int(i) for i in (_config.get("LOCKER_CHANNELS") or list(range(1, 13)))]
 LOCKER_CHANNEL_MAP = _config.get("LOCKER_CHANNEL_MAP") or {}
 LOCKER_POLL_SEC = float(_config.get("LOCKER_POLL_SEC", 0.8))
 LOCKER_CLOSE_TIMEOUT_SEC = float(_config.get("LOCKER_CLOSE_TIMEOUT_SEC", 30))

@@ -97,7 +97,7 @@ class TakeUI:
                  anchor='w').pack(fill='x', pady=(6, 4))
 
         self.locker_options = []
-        for lid in range(1, 9):
+        for lid in lock_controller.locker_ids():
             status = self.lockers_data.get(lid, {}).get('status', 0)
             label = "%d 号柜（%s）" % (lid, "有物品" if status == 1 else "空闲")
             self.locker_options.append((label, lid))
@@ -158,38 +158,38 @@ class TakeUI:
 
     # ------------------------------------------------------------ 柜子选择面板
     def _open_locker_picker(self):
-        """整屏面板：8 个大按钮，2 列 4 行，单手可点。"""
+        """整屏面板：4 列 3 行，正好放下 12 个柜门，单手可点。"""
         self.picker = tk.Frame(self.root, bg='#0b1220')
         self.picker.place(x=0, y=0, relwidth=1, relheight=1)
         self.picker.lift()
 
         card = tk.Frame(self.picker, bg='#ffffff')
-        card.place(relx=0.5, rely=0.5, anchor='center', width=760)
+        card.place(relx=0.5, rely=0.5, anchor='center', width=800)
 
         tk.Label(card, text="选择柜子", bg='#ffffff', fg='#4a90e2',
-                 font=('微软雅黑', 26, 'bold')).pack(pady=(22, 6))
+                 font=('微软雅黑', 22, 'bold')).pack(pady=(10, 2))
         tk.Label(card, text="绿色 = 有物品   灰色 = 空闲", bg='#ffffff',
-                 fg='#64748b', font=('微软雅黑', 14)).pack(pady=(0, 14))
+                 fg='#64748b', font=('微软雅黑', 12)).pack(pady=(0, 6))
 
         grid = tk.Frame(card, bg='#ffffff')
-        grid.pack(padx=20, pady=(0, 16))
+        grid.pack(padx=16, pady=(0, 10))
 
         for index, (label, locker_id) in enumerate(self.locker_options):
             status = self.lockers_data.get(locker_id, {}).get('status', 0)
             bg = '#4CAF50' if status == 1 else '#9E9E9E'
             btn = tk.Button(
                 grid, text="%d 号柜\n%s" % (locker_id, "有物品" if status == 1 else "空闲"),
-                bg=bg, fg='white', font=('微软雅黑', 22, 'bold'),
-                width=8, height=3, bd=0,
+                bg=bg, fg='white', font=('微软雅黑', 18, 'bold'),
+                width=8, height=2, bd=0,
                 activebackground=('#43a047' if status == 1 else '#8d8d8d'),
                 activeforeground='white',
                 command=lambda i=index: self._pick_locker(i),
             )
-            btn.grid(row=index // 4, column=index % 4, padx=8, pady=8)
+            btn.grid(row=index // 4, column=index % 4, padx=7, pady=5)
 
         tk.Button(card, text="关闭", bg='#e2e8f0', fg='#334155',
                   font=('微软雅黑', 18, 'bold'), width=10, height=1,
-                  bd=0, command=self._close_locker_picker).pack(pady=(0, 20))
+                  bd=0, command=self._close_locker_picker).pack(pady=(0, 10))
 
     def _pick_locker(self, index):
         self._close_locker_picker()
