@@ -11,6 +11,7 @@ import tkinter as tk
 
 import config
 import lock_controller
+import screen_saver
 
 
 class CloseDoorScreen:
@@ -26,6 +27,7 @@ class CloseDoorScreen:
 
     # ------------------------------------------------------------ 显示
     def show(self):
+        screen_saver.activity()
         for widget in self.root.winfo_children():
             widget.destroy()
 

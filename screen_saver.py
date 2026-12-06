@@ -64,6 +64,16 @@ def set_display_power(on):
             continue
 
 
+_current = None
+
+
+def activity():
+    """界面主动刷新（换屏、识别完成、弹窗）时调用，重置熄屏倒计时。"""
+    saver = _current
+    if saver is not None and not saver.off:
+        saver.last_activity = time.time()
+
+
 class ScreenSaver:
     """空闲自动熄屏 + 触摸唤醒。
 
@@ -83,6 +93,9 @@ class ScreenSaver:
         self.off = False
         self.overlay = None
         self.power_control = bool(enabled) and self.mode == "off"
+
+        global _current
+        _current = self
 
         # 启动时确保屏幕是亮的（避免上次异常退出把屏幕留在关闭状态）
         if self.power_control:
@@ -157,6 +170,8 @@ class ScreenSaver:
 
     def shutdown(self):
         """退出前把屏幕恢复，避免黑屏留在现场。"""
+        global _current
+        _current = None
         self.off = False
         self._hide_overlay()
         if self.power_control:

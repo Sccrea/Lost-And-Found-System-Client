@@ -8,6 +8,7 @@
 import tkinter as tk
 
 import config
+import screen_saver
 
 
 _PALETTE = {
@@ -30,6 +31,7 @@ class Dialog:
         self.on_close = on_close
         self.closed = False
 
+        screen_saver.activity()
         accent, tint = _PALETTE.get(kind, _PALETTE["info"])
 
         self.overlay = tk.Frame(root, bg="#0b1220")

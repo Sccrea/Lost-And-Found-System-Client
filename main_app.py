@@ -86,6 +86,7 @@ class LostAndFoundApp:
     def show_main_interface(self):
         self.current_view = "main"
         self.last_activity = time.time()
+        screen_saver.activity()
         self._clear_window()
         main_frame = tk.Frame(self.root, bg='#f0f0f0')
         main_frame.pack(expand=True, fill='both')

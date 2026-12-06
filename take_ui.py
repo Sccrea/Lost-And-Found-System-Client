@@ -8,6 +8,7 @@ import lock_controller
 import config
 import network_manager
 import photo_manager
+import screen_saver
 import ui_close
 import ui_dialog
 from face_recognize import FaceRecognition
@@ -47,6 +48,7 @@ class TakeUI:
             self._show_locker_selection()
 
     def _show_locker_selection(self):
+        screen_saver.activity()
         """第二步：单页显示物品照片 + 柜子下拉选择 + 确认取物（不需要滚动）。"""
         self._clear_window()
 
@@ -156,6 +158,7 @@ class TakeUI:
 
     # ------------------------------------------------------------ 柜子选择面板
     def _open_locker_picker(self):
+        screen_saver.activity()
         """整屏面板：4 列 3 行，正好放下 12 个柜门，单手可点。"""
         self.picker = tk.Frame(self.root, bg='#0b1220')
         self.picker.place(x=0, y=0, relwidth=1, relheight=1)

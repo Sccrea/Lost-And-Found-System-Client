@@ -19,6 +19,7 @@ import item_recognizer
 import network_manager
 import lock_controller
 import photo_manager
+import screen_saver
 import ui_close
 import ui_dialog
 from face_recognize import FaceRecognition
@@ -59,6 +60,7 @@ class StoreUI:
         self._start_item_capture()
 
     def _start_item_capture(self):
+        screen_saver.activity()
         """第二步：拍物品（原来的存物流程）。"""
         self._show_progress("正在打开摄像头…", "请把物品朝向镜头")
         # 先让状态页画出来，再清空窗口启动（非阻塞的）内嵌预览
@@ -74,6 +76,7 @@ class StoreUI:
             widget.destroy()
 
     def _show_progress(self, text, sub=None):
+        screen_saver.activity()
         """全屏状态提示（等待摄像头时使用）。"""
         self._clear_window()
         frame = tk.Frame(self.root, bg='#f0f0f0')
