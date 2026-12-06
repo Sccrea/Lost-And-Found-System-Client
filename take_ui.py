@@ -301,19 +301,22 @@ class TakeUI:
         )
 
     def _do_take(self, locker_id):
-        try:
-            network_manager.take_item(locker_id, self.taker_name)
-        except requests.exceptions.RequestException:
-            self._alert("网络错误", "无法连接至服务器，请检查网络连接")
-            return
-        except Exception as e:
-            self._alert("取物失败", "取物失败：%s" % e)
-            return
-
+        # 先开锁：开锁失败就什么都不改，避免"门没开却记成已取"
         ok, message = lock_controller.get_controller().open_locker(locker_id)
         if not ok:
             self._alert("开锁失败", "%s 号柜门未能打开：%s" % (locker_id, message))
             return
+
+        # 再登记取物（失败也继续等关门，别把柜门丢在打开状态）
+        try:
+            network_manager.take_item(locker_id, self.taker_name)
+        except requests.exceptions.RequestException:
+            print("[取物] 登记失败（网络）：", locker_id)
+            ui_dialog.error(self.root, "登记失败",
+                            "柜门已打开，但取物记录上传失败，请检查网络。\n"
+                            "关好柜门后会自动返回。")
+        except Exception as exc:
+            print("[取物] 登记失败：", exc)
 
         self.parent.current_view = "close"
         ui_close.wait_close(self.root, locker_id, "take",
